@@ -35,3 +35,8 @@ crashlytics-build.properties
 # OS
 .DS_Store
 Thumbs.db
+
+# The packed project that ships with the repository lives in /فایل.  Everything
+# else that is a zip or an apk stays out of version control.
+!/فایل/
+!/فایل/*.zip
