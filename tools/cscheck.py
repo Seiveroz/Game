@@ -20,8 +20,11 @@ try:
     from tree_sitter import Language, Parser
     import tree_sitter_c_sharp
 except ImportError:
-    print("cscheck: pip install tree_sitter tree_sitter_c_sharp  (checker disabled)")
-    sys.exit(0)
+    # never report success when the checker could not run: exit code 2 means
+    # "could not check", which is different from "checked, all good".
+    print("cscheck: cannot check anything, the parser is missing.  Install it with:\n"
+          "    pip install --break-system-packages tree_sitter tree_sitter_c_sharp")
+    sys.exit(2)
 
 LANG = Language(tree_sitter_c_sharp.language())
 PARSER = Parser(LANG)
