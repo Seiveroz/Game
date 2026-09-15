@@ -727,14 +727,14 @@
       ];
       const mult = { SHOOT: 1, PASS: 1.5, THROUGH: 1, CROSS: 1, DRIBBLE: 1, HOLD: 0.55, CLEAR: 0.4 };
       if (progress < 0.3) { mult.CLEAR = 2.6; mult.DRIBBLE = 0.5; mult.THROUGH = 0.45; mult.SHOOT = 0; }
-      if (progress > 0.6) { mult.SHOOT = 2.0; mult.CLEAR = 0; mult.DRIBBLE = 0.9; }
+      if (progress > 0.6) { mult.SHOOT = 2.4; mult.CLEAR = 0; mult.DRIBBLE = 0.9; }
       if (progress > 0.75) { mult.SHOOT = 2.2; mult.THROUGH = 1.3; }
       if (this.inCrossZone(p)) mult.CROSS = 2.6;
       if (this.inCrossZone(p) && progress > 0.62) {
         const tgt = this.findCrossTarget(p);
         if (tgt && tgt.target) mult.CROSS = 4.5;                // a man is waiting in the box
       }
-      if (distGoal < 25) { mult.SHOOT = 4.0; mult.CROSS = 1.4; }      // shooting range: have a go
+      if (distGoal < 26) { mult.SHOOT = 5.0; mult.CROSS = 1.4; }      // shooting range: have a go
       if (inBox) { mult.SHOOT = 6.0; mult.DRIBBLE = 0.35; mult.CLEAR = 0; }
       if (pressure > 0.6) { mult.HOLD = 0.5; mult.PASS = 1.5; }
 
@@ -1323,7 +1323,7 @@
                 saving = true;
                 gk.moveTarget = { x: goalX + dir * 0.7, z: clamp(cp.z, -PITCH.goalWidth / 2 - 1.2, PITCH.goalWidth / 2 + 1.2) };
                 gk.moveIntensity = 1;
-                if (tc < 0.22 && gk.saveCooldown <= 0) this.keeperSave(gk, cp, tc);
+                if (tc < 0.34 && gk.saveCooldown <= 0) this.keeperSave(gk, cp, tc);   // he gets a dive in
               }
             }
           }
@@ -1381,8 +1381,8 @@
       const dy = Math.max(0, crossPoint.y - (gk.headHeight - 0.75));
       const reach = (0.62 + (gk.attrs.height - 1.8) * 1.5) * (0.85 + 0.35 * gk.attrs.agility / 99);
       const dist = Math.hypot(dz, dy);
-      let chance = clamp01(1.05 - (dist / (reach + 0.7)) * 1.0);
-      chance *= lerp(0.55, 1.05, clamp01(gk.attrs.controlQuality / 0.9));
+      let chance = clamp01(0.92 - (dist / (reach + 0.7)) * 1.0);
+      chance *= lerp(0.5, 0.98, clamp01(gk.attrs.controlQuality / 0.9));
       chance *= lerp(1, 0.72, clamp01(b.speed / 34));
       if (Math.random() > chance) return;
       this.stats[gk.team.index].saves = (this.stats[gk.team.index].saves || 0) + 1;
@@ -2229,8 +2229,9 @@
     aimAtGoal(from, teamIndex) {
       const goal = this.attackGoal(teamIndex);
       const gk = this.teams[1 - teamIndex].keeper;
+      // shoot into the corner the keeper has left open - not down the middle
       const side = gk.pos.z > 0 ? -1 : 1;
-      return { x: goal.x, y: rnd(0.4, PITCH.goalHeight * 0.85), z: side * rnd(1.2, 3.2) };
+      return { x: goal.x, y: rnd(0.35, PITCH.goalHeight * 0.7), z: side * rnd(2.2, PITCH.goalWidth / 2 - 0.25) };
     }
 
     // ---- AI metrics -----------------------------------------------------------
